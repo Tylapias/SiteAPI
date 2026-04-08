@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>APIs - Pokémon, Elden Ring e JoJo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Consumo de APIs</h1>
+
+    <section>
+        <h2>Pokémon</h2>
+
+        <input type="text" id="nomePokemon" placeholder="Digite o nome (ex: pikachu)">
+        <button onclick="carregarPokemon()">Pesquisar</button>
+
+        <div id="pokemon"></div>
+    </section>
+
+    <section>
+        <h2>Elden Ring</h2>
+
+        <button onclick="carregarElden()">Carregar Boss</button>
+
+        <div id="elden"></div>
+    </section>
+
+    <section>
+        <h2>JoJo</h2>
+
+        <input type="text" id="nomeJojo" placeholder="Digite o nome (ex: Jotaro)">
+        <button onclick="carregarJojo()">Pesquisar</button>
+
+        <div id="jojo"></div>
+    </section>
+
+    <script>
+
+        function carregarPokemon() {
+            let nome = document.getElementById("nomePokemon").value.toLowerCase();
+
+            fetch(`https://pokeapi.co/api/v2/pokemon/${nome}`)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById("pokemon").innerHTML = `
+                    <p><strong>Nome:</strong> ${data.name}</p>
+                    <img src="${data.sprites.front_default}">
+                `;
+            })
+            .catch(() => {
+                document.getElementById("pokemon").innerHTML = "Pokémon não encontrado.";
+            });
+        }
+
+        function carregarElden() {
+            fetch("https://eldenring.fanapis.com/api/bosses")
+            .then(res => res.json())
+            .then(data => {
+                let boss = data.data[Math.floor(Math.random() * data.data.length)];
+
+                document.getElementById("elden").innerHTML = `
+                    <p><strong>Nome:</strong> ${boss.name}</p>
+                    <p>${boss.description.substring(0, 120)}...</p>
+                `;
+            })
+            .catch(() => {
+                document.getElementById("elden").innerHTML = "Erro ao carregar boss.";
+            });
+        }
+
+        function carregarJojo() {
+            let nome = document.getElementById("nomeJojo").value;
+
+            fetch(`https://api.jikan.moe/v4/characters?q=${nome}`)
+            .then(res => res.json())
+            .then(data => {
+
+                let personagens = data.data;
+
+                let jojo = personagens.find(p =>
+                    p.anime && p.anime.some(a =>
+                        a.name.toLowerCase().includes("jojo")
+                    )
+                );
+
+                if (!jojo) {
+                    document.getElementById("jojo").innerHTML = "Nenhum personagem de JoJo encontrado.";
+                    return;
+                }
+
+                document.getElementById("jojo").innerHTML = `
+                    <p><strong>Nome:</strong> ${jojo.name}</p>
+                    <img src="${jojo.images.jpg.image_url}">
+                `;
+            })
+            .catch(() => {
+                document.getElementById("jojo").innerHTML = "Erro ao buscar personagem.";
+            });
+        }
+    </script>
+
+</body>
+</html>
