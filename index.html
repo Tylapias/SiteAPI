@@ -11,32 +11,25 @@
 
     <section>
         <h2>Pokémon</h2>
-
         <input type="text" id="nomePokemon" placeholder="Digite o nome (ex: pikachu)">
         <button onclick="carregarPokemon()">Pesquisar</button>
-
         <div id="pokemon"></div>
     </section>
 
     <section>
         <h2>Elden Ring</h2>
-
         <button onclick="carregarElden()">Carregar Boss</button>
-
         <div id="elden"></div>
     </section>
 
     <section>
         <h2>JoJo</h2>
-
-        <input type="text" id="nomeJojo" placeholder="Digite o nome (ex: Jotaro)">
+        <input type="text" id="nomeJojo" placeholder="Digite o nome (ex: jotaro)">
         <button onclick="carregarJojo()">Pesquisar</button>
-
         <div id="jojo"></div>
     </section>
 
     <script>
-
         function carregarPokemon() {
             let nome = document.getElementById("nomePokemon").value.toLowerCase();
 
@@ -69,34 +62,28 @@
             });
         }
 
+        const personagensJojo = [
+            { nome: "Jotaro Kujo", imagem: "https://i.imgur.com/1X6Yz9B.png" },
+            { nome: "Dio Brando", imagem: "https://i.imgur.com/U7p4x9H.png" },
+            { nome: "Josuke Higashikata", imagem: "https://i.imgur.com/0y0y0y0.png" }
+        ];
+
         function carregarJojo() {
-            let nome = document.getElementById("nomeJojo").value;
+            let nome = document.getElementById("nomeJojo").value.toLowerCase();
 
-            fetch(`https://api.jikan.moe/v4/characters?q=${nome}`)
-            .then(res => res.json())
-            .then(data => {
+            let personagem = personagensJojo.find(p =>
+                p.nome.toLowerCase().includes(nome)
+            );
 
-                let personagens = data.data;
+            if (!personagem) {
+                document.getElementById("jojo").innerHTML = "Personagem não encontrado.";
+                return;
+            }
 
-                let jojo = personagens.find(p =>
-                    p.anime && p.anime.some(a =>
-                        a.name.toLowerCase().includes("jojo")
-                    )
-                );
-
-                if (!jojo) {
-                    document.getElementById("jojo").innerHTML = "Nenhum personagem de JoJo encontrado.";
-                    return;
-                }
-
-                document.getElementById("jojo").innerHTML = `
-                    <p><strong>Nome:</strong> ${jojo.name}</p>
-                    <img src="${jojo.images.jpg.image_url}">
-                `;
-            })
-            .catch(() => {
-                document.getElementById("jojo").innerHTML = "Erro ao buscar personagem.";
-            });
+            document.getElementById("jojo").innerHTML = `
+                <p><strong>Nome:</strong> ${personagem.nome}</p>
+                <img src="${personagem.imagem}">
+            `;
         }
     </script>
 
